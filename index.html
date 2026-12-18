@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Duck Print — производство</title>
+<meta name="theme-color" content="#f1f0ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DP Заявки">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f0ec;--paper:#fbfaf7;--card:#fff;--ink:#0f0f0f;--mute:#6f6d68;--line:rgba(15,15,15,.12);--acc:#ff3d00;--duck:#ffd21f;
+  --r-bg:#e5484d;--r-fg:#fff;--y-bg:#ffc53d;--y-fg:#3d2c00;--g-bg:#30a46c;--g-fg:#fff;--n-bg:#e4e2dc;--n-fg:#77746d;
+  --f:'Manrope',system-ui,-apple-system,sans-serif;--c:'Oswald','Arial Narrow',sans-serif;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--rad:18px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font:500 16px/1.45 var(--f);-webkit-font-smoothing:antialiased}
+body{min-height:100dvh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+input,textarea{-webkit-appearance:none;appearance:none}
+.hide{display:none!important}
+.app{max-width:900px;margin:0 auto;min-height:100dvh}
+
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:calc(var(--st) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+.top .logo{height:24px}
+.top h1{font:600 22px/1.1 var(--c);text-transform:uppercase;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:none;position:relative}
+.iconbtn svg{width:20px;height:20px}
+.badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
+.who{height:40px;padding:0 12px 0 5px;border-radius:20px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:700;flex:none;max-width:150px}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:30px;height:30px;border-radius:50%;background:var(--duck);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+main{padding:4px 16px calc(var(--sb) + 150px)}
+.demo{font-size:13px;color:#7a5b00;background:#fff4c2;border:1px solid #f1dc84;border-radius:12px;padding:9px 12px;margin:4px 0 14px}
+.h2{font:600 26px/1.1 var(--c);text-transform:uppercase;margin:6px 0 12px}
+.sub{color:var(--mute);font-size:14px;margin:-6px 0 14px}
+
+/* нижние вкладки */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(var(--sb) + 6px);display:flex;justify-content:center}
+.tabs .in{display:flex;width:100%;max-width:560px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:700;color:var(--mute);position:relative}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--ink)}
+.tab .badge{top:0;right:calc(50% - 22px)}
+.fab{position:fixed;right:16px;bottom:calc(var(--sb) + 78px);z-index:6;height:54px;padding:0 20px;border-radius:27px;background:var(--acc);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 22px rgba(255,61,0,.32)}
+.fab svg{width:20px;height:20px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.chip b{color:var(--mute);font-size:13px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.on b{color:#bbb}
+
+/* таблица */
+.board{overflow-x:auto;margin:0 -16px;padding:0 16px 6px;-webkit-overflow-scrolling:touch}
+.board table{border-collapse:separate;border-spacing:0 6px;min-width:100%}
+.board th{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:0 4px 2px;white-space:nowrap;vertical-align:bottom}
+.board th.stage{min-width:112px;white-space:normal;line-height:1.2}
+.board th.stage small{display:block;font-weight:600;text-transform:none;letter-spacing:0;font-size:10px;margin-top:2px}
+.board td{padding:0 3px;vertical-align:middle}
+.board .tcol{position:sticky;left:-16px;z-index:2;background:var(--bg);padding-left:0;padding-right:6px}
+.board th.tcol{z-index:3}
+.tcard{width:150px;min-height:54px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 10px;text-align:left;display:block}
+.tcard b{display:block;font-size:14px;line-height:1.2;max-height:2.4em;overflow:hidden}
+.tcard small{display:block;font-size:11px;color:var(--mute);font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell{width:100%;min-width:106px;height:54px;border-radius:12px;font-size:13px;font-weight:800;line-height:1.15;padding:4px 8px;text-align:center}
+.r{background:var(--r-bg);color:var(--r-fg)}.y{background:var(--y-bg);color:var(--y-fg)}.g{background:var(--g-bg);color:var(--g-fg)}.n{background:var(--n-bg);color:var(--n-fg)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);font-weight:600;margin:8px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+
+/* задачи */
+.sec{font:600 15px var(--c);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.sec b{background:var(--ink);color:#fff;border-radius:9px;font:800 12px var(--f);padding:2px 8px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-bottom:10px}
+.task.now{border:2px solid var(--ink)}
+.task .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task .tt{font-size:19px;font-weight:800;line-height:1.2;margin:3px 0}
+.task .tm{font-size:14px;color:var(--mute)}
+.task .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.task.soon{opacity:.85}
+.task.soon .k{color:var(--mute)}
+.btn{height:52px;border-radius:14px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:0 16px;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.main{background:var(--acc);color:#fff}
+.btn.ok{background:var(--g-bg);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.ghost{background:var(--card);border:1px solid var(--line)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.empty img{width:96px;border-radius:50%;margin:0 auto 12px;display:block;box-shadow:0 0 0 1px var(--line)}
+
+/* карточка заказа */
+.dhead .meta{color:var(--mute);font-size:14px}
+.dhead h2{font:600 30px/1.05 var(--c);text-transform:uppercase;margin:2px 0 4px}
+.info{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.tag{font-size:12px;font-weight:800;padding:5px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.tag.new{background:#e8f0ff;border-color:#c8d8fb;color:#1d4fbf}
+.tag.re{background:#f0e9ff;border-color:#dccdfd;color:#5b2fc0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;margin-bottom:14px}
+.srow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid var(--line)}
+.srow:first-child{border-top:0}
+.srow .l{flex:1;min-width:0}
+.srow .l b{display:block;font-size:15px}
+.srow .l small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.srow .cell{width:128px;min-width:0;height:44px;flex:none}
+.log .srow{font-size:14px}
+.log .srow .t{width:105px;flex:none;color:var(--mute);font-size:12px;font-weight:600}
+.readyban{background:#d8f3e2;border:1px solid #a9e2c1;border-radius:var(--rad);padding:14px;margin-bottom:14px}
+.readyban b{display:block;color:#0f6b36;font-size:17px;margin-bottom:8px}
+.linkbtn{font-weight:700;font-size:15px;color:var(--acc);padding:10px 0;display:block;margin:6px auto 0}
+
+/* формы */
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.inp{width:100%;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:17px;font-weight:600;outline:none}
+.inp:focus{border-color:var(--ink)}
+textarea.inp{height:auto;min-height:84px;padding:12px 14px;font-size:16px;line-height:1.45;resize:vertical}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.opt{flex:1 1 auto;min-height:48px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.opt.on{border-color:var(--ink);background:#fffbe6}
+.inc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.inc.on{border-color:var(--ink);background:#fffbe6}
+.inc .hd{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.inc .hd b{flex:1;font-size:16px}
+.inc .hd small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--n-bg);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
+.on .sw{background:var(--g-bg)}.on .sw::after{left:21px}
+.inc .more{margin-top:10px}
+.inc .more .inp{height:44px;font-size:15px}
+
+/* сотрудники */
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-bottom:10px}
+.pcard .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pcard .hd b{font-size:17px;flex:1}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}
+.rchip{font-size:13px;font-weight:700;padding:7px 11px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper);color:var(--mute)}
+.rchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* вход */
+.people{display:grid;gap:10px}
+.pbtn{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:12px 14px;text-align:left}
+.pbtn .av{width:44px;height:44px;font-size:18px}
+.pbtn b{display:block;font-size:17px}
+.pbtn small{display:block;font-size:13px;color:var(--mute);font-weight:600;line-height:1.3}
+
+/* уведомления */
+.nt{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;text-align:left;width:100%}
+.nt.unread{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.nt .ic{font-size:22px;line-height:1.2}
+.nt b{display:block;font-size:15px;line-height:1.3}
+.nt small{color:var(--mute);font-size:12px;font-weight:600}
+
+/* лист / тост */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--paper);border-radius:22px 22px 0 0;padding:10px 16px calc(var(--sb) + 16px);max-width:560px;margin:0 auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:88dvh;overflow:auto}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font:600 22px var(--c);text-transform:uppercase;margin-bottom:4px}
+.sheet p{color:var(--mute);font-size:14px;margin-bottom:12px}
+.sopt{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);margin-bottom:8px;font-weight:700;font-size:16px;text-align:left}
+.sopt i{width:22px;height:22px;border-radius:7px;flex:none}
+.sopt.on{border-color:var(--ink)}
+.sopt.on::after{content:"✓";margin-left:auto;font-weight:800}
+.toast{position:fixed;left:50%;top:calc(var(--st) + 14px);transform:translate(-50%,-160%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;z-index:30;transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.view{animation:in .2s ease}
+.idcard{background:#fff4c2;border:1px solid #f1dc84;border-radius:16px;padding:12px 14px;margin-bottom:12px;text-align:center}
+.idcard b{display:block;font:700 40px/1.1 var(--c);letter-spacing:.12em;margin:2px 0}
+.idcard small{display:block;font-size:13px;color:#7a5b00;font-weight:700}
+.tgban{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#e3f2fd;border:1px solid #b6dcf7;border-radius:16px;padding:12px 14px;margin:4px 0 6px;font-size:14px;color:#0b4f7c}
+.tgban>span:first-child{font-size:26px}.tgban b{display:block;font-size:16px}
+.tgwrap{background:#dfe9f2;margin:0 -16px;padding:10px 12px 90px;min-height:calc(100dvh - 70px)}
+.tghead{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 12px}
+.tghead img{width:40px;height:40px;border-radius:50%}.tghead b{display:block;font-size:15px}.tghead small{color:var(--mute);font-size:12px}
+.bub{max-width:84%;padding:8px 11px 5px;border-radius:16px;margin:6px 0;font-size:15px;line-height:1.38;font-weight:500;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.bub small{display:block;text-align:right;font-size:11px;color:#8a9aa6;margin-top:2px}
+.bub.bot{background:#fff;border-bottom-left-radius:5px}
+.bub.me{background:#d9fdd3;margin-left:auto;border-bottom-right-radius:5px}
+.tgkb{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:5px;max-width:84%;margin:-2px 0 8px}
+.tgkb button{background:rgba(255,255,255,.75);border-radius:10px;padding:9px 6px;font-weight:700;font-size:14px;color:#1d6fa5}
+.tgbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;padding:8px 12px calc(var(--sb) + 8px);background:var(--paper);border-top:1px solid var(--line);max-width:900px;margin:0 auto}
+.tgbar .inp{height:46px;font-size:16px}.tgbar .btn{flex:0 0 52px;height:46px;padding:0}
+.work{margin-top:8px;background:var(--paper);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:700;line-height:1.4}
+.work div+div{margin-top:3px}
+.stp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--paper)}
+.stp button{width:44px;height:44px;font-size:22px;font-weight:700}
+.stpv{width:56px;height:44px;border:0;background:none;text-align:center;font-size:17px;font-weight:800;outline:none}
+.pin{display:flex;flex-direction:column;align-items:center;padding-top:8px}
+.dots{display:flex;gap:18px;margin:18px 0 8px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);transition:background .1s}
+.dots i.f{background:var(--ink)}
+.dots.err{animation:shake .35s}.dots.err i{border-color:var(--r-bg)}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pinmsg{min-height:22px;font-size:14px;font-weight:700;color:var(--r-bg);margin-bottom:10px;text-align:center}
+.keys{display:grid;grid-template-columns:repeat(3,78px);gap:14px 26px}
+.key{width:78px;height:78px;border-radius:50%;background:var(--card);border:1px solid var(--line);font:600 30px var(--f);display:grid;place-items:center}
+.key:active{background:var(--n-bg)}
+.key.t{background:none;border:0;font-size:15px;font-weight:700;color:var(--mute)}
+.pinrow{display:flex;align-items:center;gap:12px;padding:13px 12px;border-top:1px solid var(--line)}
+.pinrow:first-child{border-top:0}
+.pinrow .l{flex:1}.pinrow .l b{display:block;font-size:15px}.pinrow .l small{font-size:12px;color:var(--mute);font-weight:600}
+.pinrow code{font:700 18px var(--f);letter-spacing:.2em;margin-right:4px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="app"><header class="top" id="top"></header><main id="main"></main></div>
+<div id="fab"></div>
+<nav class="tabs hide" id="tabs"><div class="in" id="tabsIn"></div></nav>
+<div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Duck Print — производственное приложение (демо 2).
+   По схеме заказчика: заказ проходит этапы (колонки его таблицы), у каждого этапа свои статусы и ответственные.
+   Администратор видит «Таблицу» и назначает роли; остальные видят «Мои задачи» и жмут «Готово».
+   Уведомления в демо показываются в колокольчике; в рабочей версии их будет присылать Telegram-бот лично каждому.
+   Данные демо — только в этом браузере (localStorage). */
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'dp-prod-v2';
+
+/* ---------- этапы и статусы (колонки таблицы заказчика) ---------- */
+/* цвет: r — не сделано, y — в процессе, g — готово, n — не нужно */
+const STAGES = [
+  {k:'maket',    t:'Готовность макета',   opts:[['todo','Не готово','r'],['done','Готово','g']]},
+  {k:'approve',  t:'Утверждение макета',  opts:[['todo','Не утверждён','r'],['done','Утверждён','g']]},
+  {k:'dtf',      t:'ДТФ',                 opts:[['no','Не нужно','n'],['todo','Не заказано','r'],['ordered','Заказано','y'],['done','Готово','g']]},
+  {k:'flex',     t:'Флекс',               opts:[['no','Не нужно','n'],['todo','Не вырезано','r'],['clean','На чистке','y'],['done','Готово','g']]},
+  {k:'press',    t:'Термопресс',          opts:[['no','Не нужно','n'],['todo','Не готово','r'],['done','Готово','g']], q:'нет в таблице заказчика — уточнить'},
+  {k:'chevMake', t:'Шевроны изготовление',opts:[['no','Не нужно','n'],['todo','Есть в заказе','r'],['printed','Напечатано','y'],['done','Готово','g']]},
+  {k:'chevSew',  t:'Шевроны пришив',      opts:[['no','Не нужно','n'],['todo','Не готово','r'],['done','Готово','g']]},
+  {k:'embNum',   t:'Вышивка номера',      opts:[['no','Не нужно','n'],['todo','Есть в заказе','r'],['done','Готово','g']]},
+  {k:'embOther', t:'Другая вышивка',      opts:[['no','Не нужно','n'],['todo','Есть в заказе','r'],['done','Готово','g']]}
+];
+const SG = Object.fromEntries(STAGES.map(s => [s.k, s]));
+const optOf = (k, v) => SG[k].opts.find(o => o[0] === v) || SG[k].opts[0];
+const okSt = v => v === 'done' || v === 'no';
+
+/* роли, которые назначает администратор */
+const ROLES = [
+  ['admin',    'Администратор',        'Вся таблица, макеты, ДТФ, флекс, печать листов, термопресс, сотрудники'],
+  ['clean',    'Чистка плёнки',        'Флекс после плоттера'],
+  ['chevMake', 'Сублимация шевронов',  'Перенос эмблем с листа на ткань'],
+  ['chevSew',  'Пришив шевронов',      'На вышивальной машине'],
+  ['embNum',   'Вышивка номеров',      ''],
+  ['embOther', 'Другая вышивка',       'Надписи на спине и т.п.']
+];
+const ROLE = Object.fromEntries(ROLES.map(r => [r[0], r]));
+const CLUSTERS = ['Италспорт', 'Сурен', 'Розница', 'Экип. центры'];
+
+/* ---------- состав заказа (как в калькуляторе на сайте) ---------- */
+const ITEMS = {tee:'Футболка', jumper:'Джемпер', wind:'Ветровка', shorts:'Шорты', pants:'Брюки', jacket:'Куртка'};
+/* нанесения сайта → вид работы: dtf, flex (плёнка на плоттере), chev (шеврон), embNum, embOther */
+const DECOR = {
+  emb:['Эмблема DTF', 'dtf'], d25:['Логотип DTF 150×250', 'dtf'], d30:['Логотип DTF 300×300', 'dtf'],
+  n25:['Номер 20–25 см', 'flex'], n10:['Номер 7–10 см', 'flex'], n6:['Номер 3–6 см', 'flex'], sur:['Фамилия', 'flex'], txt:['Надпись в 1 цвет', 'flex'],
+  chev:['Шеврон', 'chev'], embn:['Вышивка номера', 'embNum'], embt:['Вышивка надписи', 'embOther']
+};
+/* какой вид работы относится к какому этапу */
+const STAGE_WORK = {dtf:['dtf'], flex:['flex'], press:['dtf', 'flex'], chevMake:['chev'], chevSew:['chev'], embNum:['embNum'], embOther:['embOther']};
+const kindsOf = pos => new Set(pos.flatMap(p => p.d.map(d => DECOR[d] && DECOR[d][1])));
+/* этапы заказа выводятся из состава сами */
+function stagesFor(pos, isNew){
+  const K = kindsOf(pos), need = (...k) => k.some(x => K.has(x)) ? 'todo' : 'no';
+  return {maket:isNew ? 'todo' : 'done', approve:isNew ? 'todo' : 'done', dtf:need('dtf'), flex:need('flex'), press:need('dtf', 'flex'),
+    chevMake:need('chev'), chevSew:need('chev'), embNum:need('embNum'), embOther:need('embOther')};
+}
+/* что именно делать на этапе: строки «Футболка ×15: Номер 20–25 см, Фамилия» */
+function workLines(o, stage){
+  const kinds = STAGE_WORK[stage];
+  return (o.pos || []).map(p => {
+    const cnt = {};
+    p.d.filter(d => DECOR[d] && (!kinds || kinds.includes(DECOR[d][1]))).forEach(d => cnt[d] = (cnt[d] || 0) + 1);
+    const parts = Object.entries(cnt).map(([d, n]) => DECOR[d][0] + (n > 1 ? ' ×' + n : ''));
+    return parts.length ? (ITEMS[p.k] || p.k) + ' ×' + p.q + ': ' + parts.join(', ') : (kinds ? '' : (ITEMS[p.k] || p.k) + ' ×' + p.q + ': без нанесения');
+  }).filter(Boolean);
+}
+const workShort = (o, stage) => workLines(o, stage).join('; ');
+
+/* ---------- кто делает: исполнитель выбирается сам ---------- */
+/* по каждой роли в заказе — один человек: у кого сейчас меньше всего открытых заказов.
+   Владельцу работа идёт, только если других людей с этой ролью нет. Админ может переназначить. */
+const STAGE_ROLES = {maket:['admin'], approve:['admin'], dtf:['admin'], flex:['admin', 'clean'], press:['admin'], chevMake:['admin', 'chevMake'], chevSew:['chevSew'], embNum:['embNum'], embOther:['embOther']};
+const loadOf = pid => db.orders.filter(o => !o.closed && !isReady(o) && Object.values(o.who || {}).includes(pid)).length;
+function pick(role){
+  let c = peopleWith(role); if (!c.length) return '';
+  if (c.length > 1 && c.some(p => !p.owner)) c = c.filter(p => !p.owner);
+  return c.slice().sort((a, b) => loadOf(a.id) - loadOf(b.id))[0].id;
+}
+function assignee(o, role){
+  o.who ||= {};
+  const cur = o.who[role], p = cur && db.people.find(x => x.id === cur);
+  if (p && p.roles.includes(role)) return cur;
+  return o.who[role] = pick(role);
+}
+
+/* ---------- задачи: что и кому делать сейчас / скоро ---------- */
+function tasksOf(o){
+  const s = o.st, A = s.approve === 'done', T = [];
+  const add = (role, stage, now, title, acts) => { const pid = assignee(o, role);
+    if (pid) T.push({role, stage, now, title, acts:acts || [], pid, key:o.id + ':' + stage + ':' + role + ':' + (now ? s[stage] : 'soon')}); };
+  if (o.closed) return T;
+  if (s.maket === 'todo') add('admin', 'maket', true, o.isNew ? 'Сделать макет и отправить на согласование' : 'Подтвердить макет (дозаказ)', [['done', 'Макет готов']]);
+  if (s.maket === 'done' && s.approve === 'todo') add('admin', 'approve', true, 'Согласовать макет с клиентом', [['done', 'Утверждён']]);
+  if (s.dtf === 'todo')    add('admin', 'dtf', A, 'ДТФ: взять из наличия или заказать', [['done', 'Взял из наличия'], ['ordered', 'Заказал']]);
+  if (s.dtf === 'ordered') add('admin', 'dtf', true, 'Забрать ДТФ у поставщика', [['done', 'Забрал']]);
+  if (s.flex === 'todo')   { add('admin', 'flex', A, 'Вырезать флекс на плоттере', [['clean', 'Вырезал → на чистку']]); add('clean', 'flex', false, 'Почистить плёнку'); }
+  if (s.flex === 'clean')  add('clean', 'flex', true, 'Почистить плёнку и положить в коробку', [['done', 'Почистил']]);
+  if (s.press === 'todo')  add('admin', 'press', A && okSt(s.dtf) && okSt(s.flex), 'Нанести на термопрессе', [['done', 'Нанесено']]);
+  if (s.chevMake === 'todo')    { add('admin', 'chevMake', A, 'Напечатать листы с эмблемами', [['printed', 'Напечатано']]); add('chevMake', 'chevMake', false, 'Сублимация шевронов'); }
+  if (s.chevMake === 'printed') add('chevMake', 'chevMake', true, 'Сублимация шевронов', [['done', 'Готово']]);
+  if (s.chevSew === 'todo')  add('chevSew', 'chevSew', okSt(s.chevMake), 'Пришить шевроны', [['done', 'Пришиты']]);
+  if (s.embNum === 'todo')   add('embNum', 'embNum', A, 'Вышить номера', [['done', 'Готово']]);
+  if (s.embOther === 'todo') add('embOther', 'embOther', A, 'Вышить надписи', [['done', 'Готово']]);
+  return T;
+}
+const isReady = o => STAGES.every(s => okSt(o.st[s.k]));
+
+/* ---------- новый заказ из состава (и с сайта, и от владельца) ---------- */
+function buildOrder(f){
+  const now = f.ts || Date.now(), isNew = f.isNew !== false;
+  db.seq++;
+  return {id:'o' + now.toString(36) + db.seq, num:db.seq, ts:now, client:f.client || '—', cluster:f.cluster || 'Розница', team:f.team, isNew,
+    source:f.source || 'app', pos:f.pos, comment:f.comment || '', closed:false, who:{}, st:stagesFor(f.pos, isNew),
+    log:[{ts:now, by:f.by || '—', t:(f.source === 'site' ? 'Заявка пришла с сайта' : 'Заказ создан') + (isNew ? '' : ' (дозаказ — макет уже утверждён)') + ' · этапы и исполнители назначены автоматически'}]};
+}
+function addOrder(o, actor){
+  const before = snapshot();
+  db.orders.push(o); tasksOf(o);  /* сразу закрепить исполнителей */
+  notifyDiff(before, o, actor);
+  save();
+}
+/* заявка в том виде, в каком её присылает калькулятор сайта: изделия → места → нанесение */
+function fromSite(req){
+  const pos = Object.entries(req.items).map(([k, it]) => ({k, q:it.q, d:Object.values(it.z || {}).map(z => z.o).filter(o => DECOR[o])}));
+  return buildOrder({team:'Сайт — ' + req.name, client:req.name + ', ' + req.phone, cluster:'Розница', isNew:true, source:'site', pos, comment:req.comment || '', by:'сайт'});
+}
+const SITE_DEMO = [
+  {name:'Алексей', phone:'+7 916 000-00-12', comment:'Нужно к субботе', items:{tee:{q:12, z:{chL:{o:'emb'}, bTop:{o:'sur'}, bNum:{o:'n25'}}}, shorts:{q:12, z:{lgR:{o:'n10'}}}}},
+  {name:'Марина', phone:'+7 903 000-00-45', items:{jumper:{q:8, z:{chL:{o:'chev'}, bTop:{o:'embt'}}}}},
+  {name:'Тимур', phone:'+7 925 000-00-78', items:{tee:{q:5, z:{chL:{o:'d25'}}}}}
+];
+function demoSiteOrder(){
+  db.siteDemo = (db.siteDemo || 0) + 1;
+  const req = SITE_DEMO[(db.siteDemo - 1) % SITE_DEMO.length], o = fromSite(req);
+  addOrder(o, '');
+  for (const p of peopleWith('admin')) push(p.id, '🌐', 'Новая заявка с сайта', req.name + ' · ' + workShort(o, 'maket'), o.id);
+  save();
+  return o;
+}
+
+/* ---------- хранилище и пример данных ---------- */
+let db; db = load();
+function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.orders && d.pins && d.v === 3){ db = d; d.tg ||= {}; d.people.forEach(p => p.code ||= newCode()); return d; } } catch(e){} return seed(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} }
+function seed(){
+  const H = 3600e3, now = Date.now();
+  /* заранее есть только владелец; сотрудники при входе пишут своё имя, роли назначает администратор */
+  db = {v:3, people:[{id:'owner', name:'Владелец', roles:['admin'], owner:true, code:'1000'}], orders:[], seq:0, me:'', notes:[], tg:{}, pins:{owner:'1111', staff:'0000'}};
+  const P = (k, q, ...d) => ({k, q, d});
+  const mk = (h, client, cluster, team, isNew, pos, st, comment) => {
+    const o = buildOrder({ts:now - h * H, client, cluster, team, isNew, pos, comment, by:'пример'}); Object.assign(o.st, st); db.orders.push(o); };
+  mk(70, 'Андрей (менеджер)', 'Экип. центры', 'Локомотив U-12', false, [P('tee', 18, 'emb', 'n25', 'chev')], {dtf:'done', flex:'done', press:'done', chevMake:'done', chevSew:'done'});
+  mk(30, 'Сергей, тренер', 'Италспорт', 'Крылья Советов 2017', true, [P('tee', 15, 'emb', 'n25', 'sur', 'chev'), P('jumper', 15, 'embn')], {maket:'done', approve:'done', dtf:'ordered', flex:'clean', chevMake:'printed'}, 'Список прислали в Telegram');
+  mk(20, 'Сурен', 'Сурен', 'Спартак 2014', false, [P('tee', 22, 'emb', 'n25'), P('jumper', 22, 'embn')], {dtf:'done', flex:'done'});
+  mk(6, 'Ольга', 'Италспорт', 'Динамо 2015', true, [P('tee', 20, 'd25', 'chev'), P('jumper', 20, 'chev', 'embt')], {maket:'done'}, '«ДИНАМО» вышить на спине джемпера');
+  mk(1, 'Розничный клиент', 'Розница', 'Иванов — хоккей', true, [P('tee', 1, 'sur', 'n25')], {});
+  return db;
+}
+
+/* ---------- уведомления: кому стала доступна новая работа ---------- */
+const peopleWith = role => db.people.filter(p => p.roles.includes(role));
+function snapshot(){
+  const m = {};
+  for (const o of db.orders) for (const t of tasksOf(o)) (m[t.pid] ||= {})[t.key] = t;
+  return m;
+}
+/* o = null — по всем заказам (например, после назначения роли) */
+function notifyDiff(before, o, actorId){
+  const after = snapshot();
+  for (const p of db.people){
+    if (p.id === actorId) continue;
+    for (const [key, t] of Object.entries(after[p.id] || {})){
+      if (before[p.id] && before[p.id][key]) continue;
+      if (o && !key.startsWith(o.id + ':')) continue;
+      const oo = o || db.orders.find(x => key.startsWith(x.id + ':')), w = workShort(oo, t.stage);
+      if (t.now) push(p.id, '🔥', 'Твоя очередь: ' + t.title, oo.team + (w ? ' · ' + w : ''), oo.id, t);
+      else push(p.id, '🕒', 'Скоро будет работа: ' + t.title, oo.team + (w ? ' · ' + w : '') + ' · ждём предыдущие этапы', oo.id);
+    }
+  }
+}
+function push(pid, ic, title, text, oid, task){ db.notes.unshift({id:Math.random().toString(36).slice(2), pid, ic, title, text, oid, ts:Date.now(), read:false}); if (db.notes.length > 300) db.notes.length = 300;
+  tgNotify(pid, ic, title, text, task, oid); }
+const unread = () => db.notes.filter(n => n.pid === db.me && !n.read).length;
+
+function setStage(o, stage, v, quiet){
+  const before = snapshot(), old = o.st[stage];
+  if (old === v) return;
+  o.st[stage] = v;
+  const me = person(db.me);
+  o.log.push({ts:Date.now(), by:me.name, t:SG[stage].t + ': ' + optOf(stage, v)[1]});
+  notifyDiff(before, o, db.me);
+  /* особые сообщения по схеме: шевроны готовы — ответственному админу; заказ собран — админам */
+  if (stage === 'chevMake' && v === 'done' && o.who.admin && o.who.admin !== db.me) push(o.who.admin, '✅', 'Шевроны готовы', o.team + ' · ' + workShort(o, 'chevMake'), o.id);
+  if (isReady(o)) for (const p of peopleWith('admin')) if (p.id !== db.me) push(p.id, '📦', 'Заказ полностью готов — можно выдавать', o.team, o.id);
+  save();
+  if (!quiet) toast(SG[stage].t + ': ' + optOf(stage, v)[1]);
+}
+
+/* ---------- утилиты ---------- */
+const person = id => db.people.find(p => p.id === id) || {name:'?', roles:[]};
+const isAdmin = () => person(db.me).roles.includes('admin');
+const fmt = ts => { const d = new Date(ts), n = new Date(), t = d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+  if (d.toDateString() === n.toDateString()) return 'сегодня, ' + t;
+  const y = new Date(n); y.setDate(n.getDate() - 1); if (d.toDateString() === y.toDateString()) return 'вчера, ' + t;
+  return d.toLocaleDateString('ru-RU', {day:'numeric', month:'short'}) + ', ' + t; };
+const numStr = n => '№ ' + String(n).padStart(4, '0');
+let toastT; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2300); }
+const vib = () => { try { navigator.vibrate && navigator.vibrate(10); } catch(e){} };
+const I = {
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16V11a6 6 0 10-12 0v5l-2 2h16zM10 21h4"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-2.7-1.6-5-4-5.7"/></svg>'
+};
+
+/* ---------- навигация ---------- */
+let view = {n:'tasks'}, bfilter = 'work', lastView = '';
+function go(v){ view = v; render(); scrollTo(0, 0); }
+function render(){
+  if (!db.me || !db.people.some(p => p.id === db.me)) return renderLogin();
+  const v = view.n;
+  if (!isAdmin() && ['board', 'staff', 'new'].includes(v)) view = {n:'tasks'};
+  const fresh = lastView !== JSON.stringify(view); lastView = JSON.stringify(view);
+  ({board:renderBoard, tasks:renderTasks, staff:renderStaff, order:renderOrder, new:renderNew, notes:renderNotes, tg:renderTg})[view.n]();
+  if (fresh) $('#main').firstElementChild?.classList.add('view');
+  renderTabs();
+}
+function topBar(title, back){
+  const me = person(db.me), u = unread();
+  $('#top').innerHTML = `${back ? `<button class="iconbtn" id="tBack" aria-label="Назад">${I.back}</button>` : ''}
+    <h1>${title}</h1>
+    <button class="iconbtn" id="tBell" aria-label="Уведомления">${I.bell}${u ? `<span class="badge">${u}</span>` : ''}</button>
+    <button class="who" id="tWho"><span class="av">${esc(me.name[0])}</span><span>${esc(me.name)}</span></button>`;
+  if (back) $('#tBack').onclick = back;
+  $('#tBell').onclick = () => go({n:'notes'});
+  $('#tWho').onclick = sheetWho;
+}
+function renderTabs(){
+  const show = ['board', 'tasks', 'staff'].includes(view.n) && isAdmin();
+  $('#tabs').classList.toggle('hide', !show);
+  const myNow = myTasks().filter(t => t.now).length;
+  $('#tabsIn').innerHTML = [['board', 'Таблица', I.grid], ['tasks', 'Мои задачи', I.check], ['staff', 'Сотрудники', I.users]].map(([k, t, ic]) =>
+    `<button class="tab ${view.n === k ? 'on' : ''}" data-tab="${k}">${ic}${t}${k === 'tasks' && myNow ? `<span class="badge">${myNow}</span>` : ''}</button>`).join('');
+  $('#tabsIn').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go({n:b.dataset.tab}));
+  $('#fab').innerHTML = view.n === 'board' && isAdmin() ? `<button class="fab" id="fabNew">${I.plus} Заказ</button>` : '';
+  if ($('#fabNew')) $('#fabNew').onclick = () => go({n:'new'});
+}
+
+/* ---------- вход: пин-код (владелец / сотрудники), сотрудник затем пишет своё имя ---------- */
+let login = {step:'pin', buf:'', fails:0, lockUntil:0};
+const owner = () => db.people.find(p => p.owner);
+function afterLogin(){
+  login = {step:'pin', buf:'', fails:0, lockUntil:0};
+  save(); go({n:isAdmin() ? 'board' : 'tasks'});
+  const u = unread(); if (u) toast(`У вас ${u} ${u === 1 ? 'новое уведомление' : 'новых уведомлений'}`);
+}
+/* пин-клавиатура; используется и для входа, и для смены пин-кода */
+function pinPad(el, title, hint, onDone){
+  let buf = '';
+  el.innerHTML = `<div class="pin"><div class="h2" style="margin:0;text-align:center">${title}</div>
+    <p class="sub" style="margin:6px 0 0;text-align:center">${hint}</p>
+    <div class="dots" id="dots">${'<i></i>'.repeat(4)}</div><div class="pinmsg" id="pmsg"></div>
+    <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n => `<button class="key" data-k="${n}">${n}</button>`).join('')}
+      <span></span><button class="key" data-k="0">0</button><button class="key t" data-k="del" aria-label="Стереть">⌫</button></div></div>`;
+  const dots = el.querySelector('#dots'), msg = el.querySelector('#pmsg');
+  const draw = () => dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('f', i < buf.length));
+  const api = {error(t){ msg.textContent = t; dots.classList.remove('err'); void dots.offsetWidth; dots.classList.add('err'); buf = ''; setTimeout(draw, 300); try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch(e){} }, msg};
+  const key = k => { if (k === 'del') buf = buf.slice(0, -1); else if (buf.length < 4) buf += k; draw(); msg.textContent = '';
+    if (buf.length === 4){ const v = buf; setTimeout(() => onDone(v, api), 120); } };
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { vib(); key(b.dataset.k); });
+  document.onkeydown = e => { if (!el.isConnected || !el.querySelector('#dots')) return;
+    if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('del'); };
+  return api;
+}
+function renderLogin(){
+  $('#top').innerHTML = '<img class="logo" src="logo.png" alt="Duck Print">';
+  $('#tabs').classList.add('hide'); $('#fab').innerHTML = '';
+  const m = $('#main');
+  if (login.step === 'pin'){
+    m.innerHTML = '<div class="view" id="pinbox" style="padding-top:20px"></div>';
+    pinPad($('#pinbox'), 'Вход', 'Введите пин-код', (v, api) => {
+      if (Date.now() < login.lockUntil) return api.error(`Слишком много попыток. Подождите ${Math.ceil((login.lockUntil - Date.now()) / 1000)} с`);
+      if (v === db.pins.owner){ db.me = owner().id; return afterLogin(); }
+      if (v === db.pins.staff){ login.step = 'name'; return renderLogin(); }
+      login.fails++;
+      if (login.fails >= 5){ login.fails = 0; login.lockUntil = Date.now() + 30e3; return api.error('Неверный пин-код. Вход заблокирован на 30 секунд'); }
+      api.error('Неверный пин-код');
+    });
+    return;
+  }
+  m.innerHTML = `<div class="view" style="padding-top:24px">
+    <img src="icon.png" alt="" style="width:96px;border-radius:50%;box-shadow:0 0 0 1px var(--line);margin-bottom:16px">
+    <div class="h2">Как вас зовут?</div>
+    <p class="sub" style="margin:0 0 16px">Если вы входите впервые, администратор увидит вас в списке сотрудников и назначит роль.</p>
+    <label class="field"><span>Ваше имя</span><input class="inp" id="nm" autocomplete="name" placeholder="Например, Дина" maxlength="30" enterkeyhint="go"></label>
+    <button class="btn main" id="go" style="width:100%" disabled>Войти</button>
+    <button class="linkbtn" id="backPin" style="color:var(--mute)">Назад к пин-коду</button></div>`;
+  const i = $('#nm'), b = $('#go');
+  i.oninput = () => b.disabled = !i.value.trim();
+  $('#backPin').onclick = () => { login.step = 'pin'; renderLogin(); };
+  const enter = () => {
+    const name = i.value.trim().replace(/\s+/g, ' '); if (!name) return;
+    let p = db.people.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (p && p.owner) return toast('Это имя занято — введите своё');
+    if (!p){
+      p = {id:'p' + Date.now().toString(36), name, roles:[], ts:Date.now(), code:newCode()};
+      db.people.push(p);
+      for (const a of peopleWith('admin')) push(a.id, '👤', `Новый сотрудник: ${name}`, 'Назначьте ему роль в разделе «Сотрудники»');
+    }
+    db.me = p.id; afterLogin();
+  };
+  b.onclick = enter; i.onkeydown = e => e.key === 'Enter' && enter();
+  setTimeout(() => i.focus(), 200);
+}
+function sheetWho(){
+  const me = person(db.me);
+  sheet(`<h3>${esc(me.name)}</h3><p>${me.roles.map(r => ROLE[r][1]).join(', ') || 'Роль пока не назначена'}</p>
+    ${me.owner ? '' : `<div class="idcard"><small>Ваш ID для Telegram-бота</small><b>${me.code}</b><small>${me.tg ? '✅ Telegram подключён' : 'Откройте бота → «Сотрудник» → пин-код → этот ID'}</small></div>`}
+    <button class="btn ghost" data-sh="tg" style="width:100%;margin-bottom:8px">✈️ Открыть Telegram-бота (демо)</button>
+    <button class="btn dark" data-sh="out" style="width:100%;margin-bottom:8px">Выйти</button>
+    <button class="linkbtn" data-sh="reset">Сбросить демо к началу</button>`,
+    a => { if (a === 'tg') return go({n:'tg', from:view.n});
+      if (a === 'out'){ db.me = ''; login.step = 'pin'; save(); render(); }
+      if (a === 'reset'){ db = seed(); save(); render(); toast('Демо сброшено'); } });
+}
+
+/* ---------- таблица (админ) ---------- */
+function renderBoard(){
+  topBar('Таблица');
+  const act = db.orders.filter(o => !o.closed), ready = act.filter(isReady), closed = db.orders.filter(o => o.closed);
+  const F = {work:['В работе', act.filter(o => !isReady(o))], ready:['Готовы к выдаче', ready], closed:['Выданные', closed]};
+  const list = F[bfilter][1].slice().sort((a, b) => b.ts - a.ts);
+  $('#main').innerHTML = `<div>
+    <div class="demo">Демо: данные хранятся только в этом браузере. <button id="siteDemo" style="font-weight:800;color:var(--acc);text-decoration:underline">Прислать заявку с сайта</button> — посмотреть, как она сама разойдётся по людям.</div>
+    <div class="chips">${Object.entries(F).map(([k, [t, l]]) => `<button class="chip ${bfilter === k ? 'on' : ''}" data-f="${k}">${t} <b>${l.length}</b></button>`).join('')}</div>
+    ${list.length ? `<div class="board"><table><thead><tr><th class="tcol">Команда</th>${STAGES.map(s => `<th class="stage">${s.t}${s.q ? '<small>(' + s.q + ')</small>' : ''}</th>`).join('')}</tr></thead>
+    <tbody>${list.map(o => `<tr><td class="tcol"><button class="tcard" data-o="${o.id}"><b>${esc(o.team)}</b><small>${o.source === 'site' ? '🌐 сайт · ' : ''}${esc(o.cluster)} · ${o.isNew ? 'новый' : 'дозаказ'}</small></button></td>
+      ${STAGES.map(s => { const [v, t, c] = optOf(s.k, o.st[s.k]); return `<td><button class="cell ${c}" data-c="${o.id}|${s.k}">${t}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="legend"><span><i class="r"></i>Не сделано</span><span><i class="y"></i>В процессе</span><span><i class="g"></i>Готово</span><span><i class="n"></i>Не нужно</span></div>`
+    : `<div class="empty"><b>Пусто</b>${bfilter === 'work' ? 'Заказов в работе нет. Нажмите «Заказ», чтобы добавить.' : 'Здесь пока ничего нет.'}</div>`}</div>`;
+  $('#main').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { bfilter = b.dataset.f; renderBoard(); });
+  $('#siteDemo').onclick = () => { const o = demoSiteOrder(); bfilter = 'work'; toast('Пришла заявка с сайта — задачи разосланы'); go({n:'order', id:o.id, from:'board'}); };
+  $('#main').querySelectorAll('[data-o]').forEach(b => b.onclick = () => go({n:'order', id:b.dataset.o}));
+  $('#main').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.c.split('|'); sheetStatus(db.orders.find(o => o.id === id), k, renderBoard); });
+}
+function sheetStatus(o, k, after){
+  const s = SG[k], w = workLines(o, k);
+  const reas = o.st[k] === 'no' ? '' : STAGE_ROLES[k].map(r => { const cur = assignee(o, r), c = peopleWith(r);
+    return c.length > 1 ? `<p style="margin:10px 0 6px;font-weight:700;color:var(--ink)">${ROLE[r][1]} — кто делает:</p><div class="rchips">${c.map(p => `<button class="rchip ${p.id === cur ? 'on' : ''}" data-sh="w|${r}|${p.id}">${esc(p.name)}</button>`).join('')}</div>` : ''; }).join('');
+  sheet(`<h3>${s.t}</h3><p>${esc(o.team)} · делает: ${whoFor(o, k) || 'никто'}${w.length && STAGE_WORK[k] ? '<br>' + esc(w.join('; ')) : ''}</p>
+    ${s.opts.map(([v, t, c]) => `<button class="sopt ${o.st[k] === v ? 'on' : ''}" data-sh="${v}"><i class="${c}"></i>${t}</button>`).join('')}${reas}`,
+    v => { if (v.startsWith('w|')){ const [, r, pid] = v.split('|'); reassign(o, r, pid); after(); return; }
+      if (SG[k].opts.some(x => x[0] === v)){ setStage(o, k, v); vib(); after(); } });
+}
+/* кто делает этап в этом заказе */
+const whoFor = (o, k) => [...new Set(STAGE_ROLES[k].map(r => assignee(o, r)).filter(Boolean).map(id => person(id).name))].join(', ');
+function reassign(o, role, pid){
+  if (o.who[role] === pid) return;
+  const before = snapshot(), old = o.who[role];
+  o.who[role] = pid;
+  o.log.push({ts:Date.now(), by:person(db.me).name, t:ROLE[role][1] + ': ' + person(old).name + ' → ' + person(pid).name});
+  notifyDiff(before, o, db.me); save(); toast('Теперь делает ' + person(pid).name);
+}
+
+/* ---------- мои задачи ---------- */
+function myTasks(){
+  const me = person(db.me), out = [];
+  for (const o of db.orders) for (const t of tasksOf(o)) if (t.pid === me.id) out.push({...t, o});
+  /* одна задача на этап заказа: если есть «сейчас», «скоро» по тому же этапу не показываем */
+  const seen = new Set(out.filter(t => t.now).map(t => t.o.id + t.stage));
+  return out.filter(t => t.now || !seen.has(t.o.id + t.stage)).sort((a, b) => a.o.ts - b.o.ts);
+}
+function renderTasks(){
+  const me = person(db.me);
+  topBar('Мои задачи');
+  const T = myTasks(), now = T.filter(t => t.now), soon = T.filter(t => !t.now);
+  const card = t => { const w = workLines(t.o, t.stage);
+    return `<div class="task ${t.now ? 'now' : 'soon'}"><div class="k">${SG[t.stage].t}${t.now ? '' : ' · скоро'}</div>
+      <div class="tt">${esc(t.title)}</div>
+      <div class="tm">${esc(t.o.team)} · ${esc(t.o.cluster)}</div>
+      ${w.length ? `<div class="work">${w.map(l => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
+      ${t.now ? `<div class="acts">${t.acts.map(([v, l], i) => `<button class="btn ${i === 0 ? 'ok' : 'ghost'}" data-act="${t.o.id}|${t.stage}|${v}">${l}</button>`).join('')}</div>`
+        : `<div class="tm" style="margin-top:6px;font-size:13px">Появится в «Сейчас», когда закончат предыдущие этапы.</div>`}
+      <button class="linkbtn" style="margin:4px 0 0;padding:6px 0 0;font-size:14px;color:var(--mute)" data-o="${t.o.id}">Открыть заказ</button></div>`; };
+  $('#main').innerHTML = `<div>
+    ${!me.tg && !me.owner ? `<button class="tgban" id="tgBan"><span>✈️</span><span><b>Подключите Telegram</b>Задачи будут приходить в бот. Ваш ID: <b style="display:inline">${me.code}</b></span></button>` : ''}
+    ${!me.roles.length ? `<div class="empty"><img src="icon.png" alt=""><b>Роль пока не назначена</b>Администратор назначит вам роль, и здесь появятся задачи.</div>` : `
+    <div class="sec">Сейчас ${now.length ? `<b>${now.length}</b>` : ''}</div>
+    ${now.map(card).join('') || `<div class="empty" style="padding:22px 16px"><b>Всё сделано 👌</b>Новых задач пока нет.</div>`}
+    ${soon.length ? `<div class="sec">Скоро будет</div>${soon.map(card).join('')}` : ''}`}</div>`;
+  $('#main').querySelectorAll('[data-act]').forEach(b => b.onclick = () => { const [id, k, v] = b.dataset.act.split('|'); setStage(db.orders.find(o => o.id === id), k, v); vib(); renderTasks(); renderTabs(); });
+  if ($('#tgBan')) $('#tgBan').onclick = () => go({n:'tg', from:'tasks'});
+  $('#main').querySelectorAll('[data-o]').forEach(b => b.onclick = () => go({n:'order', id:b.dataset.o, from:'tasks'}));
+}
+
+/* ---------- карточка заказа ---------- */
+function renderOrder(){
+  const o = db.orders.find(x => x.id === view.id); if (!o) return go({n:'tasks'});
+  const adm = isAdmin();
+  topBar(numStr(o.num), () => go({n:view.from || (adm ? 'board' : 'tasks')}));
+  const mine = new Set(myTasks().filter(t => t.o.id === o.id && t.now).map(t => t.stage));
+  $('#main').innerHTML = `<div>
+    <div class="dhead"><div class="meta">${numStr(o.num)} · ${fmt(o.ts)}</div><h2>${esc(o.team)}</h2></div>
+    <div class="info"><span class="tag ${o.isNew ? 'new' : 're'}">${o.isNew ? 'Новый заказ' : 'Дозаказ'}</span><span class="tag">${esc(o.cluster)}</span>
+      <span class="tag">${esc(o.client)}</span>${o.source === 'site' ? '<span class="tag">🌐 с сайта</span>' : ''}</div>
+    <div class="sec" style="margin-top:0">Состав заказа</div>
+    <div class="box">${workLines(o).map(l => `<div class="srow"><div class="l"><b style="font-weight:600">${esc(l)}</b></div></div>`).join('') || '<div class="srow"><div class="l"><small>не указан</small></div></div>'}</div>
+    <div class="sec">Этапы и исполнители</div>
+    ${o.closed ? `<div class="readyban" style="background:var(--n-bg);border-color:var(--line)"><b style="color:var(--ink);margin:0">Заказ выдан клиенту</b></div>`
+      : isReady(o) ? `<div class="readyban"><b>Все этапы готовы</b>${adm ? '<button class="btn dark" id="closeO" style="width:100%">Выдан клиенту — убрать из работы</button>' : ''}</div>` : ''}
+    <div class="box">${STAGES.map(s => { const [v, t, c] = optOf(s.k, o.st[s.k]), can = adm || mine.has(s.k);
+      return `<div class="srow"><div class="l"><b>${s.t}</b><small>${o.st[s.k] === 'no' ? '—' : (whoFor(o, s.k) || '<span style="color:var(--r-bg)">нет человека с этой ролью</span>')}</small></div>
+        <button class="cell ${c}" ${can ? `data-c="${s.k}"` : 'disabled'} style="${can ? '' : 'opacity:.75'}">${t}</button></div>`; }).join('')}</div>
+    ${o.comment ? `<div class="box"><div class="srow"><div class="l"><small>Комментарий</small><b style="font-weight:600">${esc(o.comment)}</b></div></div></div>` : ''}
+    <div class="sec">История</div>
+    <div class="box log">${o.log.slice().reverse().map(l => `<div class="srow"><div class="t">${fmt(l.ts)}</div><div class="l">${esc(l.t)} <small style="display:inline">· ${esc(l.by)}</small></div></div>`).join('')}</div>
+    ${adm ? '<button class="linkbtn" id="delO">Удалить заказ</button>' : ''}</div>`;
+  $('#main').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+    const k = b.dataset.c;
+    if (adm) return sheetStatus(o, k, renderOrder);
+    const t = myTasks().find(t => t.o.id === o.id && t.stage === k && t.now);
+    sheet(`<h3>${SG[k].t}</h3><p>${esc(t.title)}</p>${t.acts.map(([v, l]) => `<button class="sopt" data-sh="${v}"><i class="${optOf(k, v)[2]}"></i>${l}</button>`).join('')}`,
+      v => { setStage(o, k, v); vib(); renderOrder(); });
+  });
+  if ($('#closeO')) $('#closeO').onclick = () => { o.closed = true; o.log.push({ts:Date.now(), by:person(db.me).name, t:'Выдан клиенту'}); save(); toast('Заказ перенесён в «Выданные»'); go({n:'board'}); };
+  if ($('#delO')) $('#delO').onclick = () => sheet(`<h3>Удалить заказ?</h3><p>${esc(o.team)} — удаление нельзя отменить.</p>
+    <button class="btn main" data-sh="del" style="width:100%;margin-bottom:8px">Удалить</button><button class="btn ghost" data-sh="x" style="width:100%">Отмена</button>`,
+    a => { if (a === 'del'){ db.orders = db.orders.filter(x => x !== o); save(); toast('Заказ удалён'); go({n:'board'}); } });
+}
+
+/* ---------- новый заказ (админ): только состав, этапы и люди — сами ---------- */
+let nf = null;
+function renderNew(){
+  if (!nf) nf = {client:'', cluster:'', team:'', isNew:true, comment:'', pos:[{k:'tee', q:10, d:[]}]};
+  topBar('Новый заказ', () => { nf = null; go({n:'board'}); });
+  const draft = {pos:nf.pos, isNew:nf.isNew, who:{}, st:stagesFor(nf.pos, nf.isNew)};
+  const plan = STAGES.filter(s => draft.st[s.k] === 'todo').map(s => {
+    const names = STAGE_ROLES[s.k].map(r => { const id = pick(r); return id ? person(id).name : '<span style="color:var(--r-bg)">нет человека с ролью</span>'; });
+    const w = workLines(draft, s.k);
+    return `<div class="srow"><div class="l"><b>${s.t}</b><small>${w.length && STAGE_WORK[s.k] ? esc(w.join('; ')) : (s.k === 'maket' ? 'по составу заказа' : 'клиент утверждает макет')}</small></div>
+      <div style="font-weight:800;font-size:14px;text-align:right;max-width:40%">${[...new Set(names)].join(', ')}</div></div>`; }).join('');
+  $('#main').innerHTML = `<div>
+    <label class="field"><span>Название команды</span><input class="inp" data-f="team" value="${esc(nf.team)}" placeholder="Например, Крылья Советов 2017" maxlength="80"></label>
+    <label class="field"><span>Клиент / менеджер</span><input class="inp" data-f="client" value="${esc(nf.client)}" placeholder="Кто прислал ТЗ" maxlength="60"></label>
+    <div class="field"><span>Кластер</span><div class="seg">${CLUSTERS.map(c => `<button class="opt ${nf.cluster === c ? 'on' : ''}" data-cl="${esc(c)}">${c}</button>`).join('')}</div></div>
+    <div class="field"><span>Это новый заказ?</span><div class="seg">
+      <button class="opt ${nf.isNew ? 'on' : ''}" data-new="1">Новый — нужен макет</button><button class="opt ${!nf.isNew ? 'on' : ''}" data-new="0">Дозаказ — макет уже есть</button></div></div>
+    <div class="field"><span>Что заказали</span>
+      ${nf.pos.map((p, i) => `<div class="inc on" style="background:var(--card)">
+        <div class="seg" style="gap:6px;margin-bottom:10px">${Object.entries(ITEMS).map(([k, t]) => `<button class="rchip ${p.k === k ? 'on' : ''}" data-pk="${i}|${k}">${t}</button>`).join('')}</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b style="flex:1;font-size:15px">Количество</b>
+          <div class="stp"><button data-pq="${i}|-1">−</button><input class="stpv" data-pqv="${i}" inputmode="numeric" value="${p.q}"><button data-pq="${i}|1">+</button></div></div>
+        <div style="font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px">Нанесение (нажмите всё, что есть)</div>
+        <div class="seg" style="gap:6px">${Object.entries(DECOR).map(([d, [t]]) => `<button class="rchip ${p.d.includes(d) ? 'on' : ''}" data-pd="${i}|${d}">${t}</button>`).join('')}</div>
+        ${nf.pos.length > 1 ? `<button class="linkbtn" data-prm="${i}" style="margin:6px 0 0;padding:6px 0 0;font-size:14px;color:var(--mute)">Убрать изделие</button>` : ''}
+      </div>`).join('')}
+      <button class="btn ghost" id="addPos" style="width:100%;height:46px;font-size:15px">+ Ещё изделие</button></div>
+    <div class="sec">Как разобьётся заказ — автоматически</div>
+    <div class="box">${plan}</div>
+    <label class="field"><span>Комментарий</span><textarea class="inp" data-f="comment" placeholder="Сроки, откуда ТЗ, особенности">${esc(nf.comment)}</textarea></label>
+    <button class="btn main" id="mk" style="width:100%">Создать заказ</button></div>`;
+  const m = $('#main'), valid = () => nf.team.trim() && nf.cluster && nf.pos.length;
+  const upd = () => { $('#mk').disabled = !valid(); };
+  const re = () => { const y = scrollY; renderNew(); scrollTo(0, y); };
+  m.querySelectorAll('[data-f]').forEach(i => i.oninput = () => { nf[i.dataset.f] = i.value; upd(); });
+  m.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { nf.cluster = b.dataset.cl; re(); });
+  m.querySelectorAll('[data-new]').forEach(b => b.onclick = () => { nf.isNew = b.dataset.new === '1'; re(); });
+  m.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const [i, k] = b.dataset.pk.split('|'); nf.pos[i].k = k; re(); });
+  m.querySelectorAll('[data-pd]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.pd.split('|'), p = nf.pos[i];
+    p.d = p.d.includes(d) ? p.d.filter(x => x !== d) : [...p.d, d]; vib(); re(); });
+  m.querySelectorAll('[data-pq]').forEach(b => b.onclick = () => { const [i, dlt] = b.dataset.pq.split('|'); nf.pos[i].q = Math.max(1, Math.min(9999, nf.pos[i].q + +dlt)); re(); });
+  m.querySelectorAll('[data-pqv]').forEach(i => i.onchange = () => { nf.pos[i.dataset.pqv].q = Math.max(1, Math.min(9999, +i.value.replace(/\D/g, '') || 1)); re(); });
+  m.querySelectorAll('[data-prm]').forEach(b => b.onclick = () => { nf.pos.splice(+b.dataset.prm, 1); re(); });
+  $('#addPos').onclick = () => { nf.pos.push({k:'tee', q:nf.pos[0] ? nf.pos[0].q : 10, d:[]}); re(); };
+  upd();
+  $('#mk').onclick = () => {
+    if (!valid()) return;
+    const o = buildOrder({team:nf.team.trim(), client:nf.client.trim(), cluster:nf.cluster, isNew:nf.isNew, comment:nf.comment.trim(),
+      pos:nf.pos.map(p => ({k:p.k, q:p.q, d:p.d.slice()})), by:person(db.me).name});
+    addOrder(o, db.me); nf = null; bfilter = 'work';
+    toast('Заказ ' + numStr(o.num) + ' создан, задачи разосланы'); go({n:'order', id:o.id, from:'board'});
+  };
+}
+
+/* ---------- сотрудники и роли (админ) ---------- */
+function renderStaff(){
+  topBar('Сотрудники');
+  $('#main').innerHTML = `<div>
+    <p class="sub" style="margin:4px 0 14px">Сотрудники появляются здесь сами, когда впервые входят со своим именем. Нажимайте на роли, чтобы назначить или снять: человек видит задачи и получает уведомления только по своим ролям.</p>
+    ${db.people.slice().sort((a, b) => (a.roles.length ? 1 : 0) - (b.roles.length ? 1 : 0)).map(p => `<div class="pcard" ${p.roles.length ? '' : 'style="border:2px solid var(--acc)"'}><div class="hd"><span class="av">${esc(p.name[0])}</span><b>${esc(p.name)}${p.owner ? ' <small style="color:var(--mute);font-size:13px;font-weight:600">владелец</small>' : ''}${p.id === db.me ? ' <small style="color:var(--mute);font-size:13px;font-weight:600">это вы</small>' : ''}${p.roles.length ? '' : ' <small style="color:var(--acc);font-size:13px;font-weight:800">ждёт роль</small>'}<small style="display:block;color:var(--mute);font-size:12px;font-weight:700">${p.owner ? '' : 'ID ' + p.code + ' · '}${p.tg ? '✈️ Telegram подключён' : 'Telegram не подключён'}</small></b>
+      ${p.id !== db.me && !p.owner ? `<button class="iconbtn" data-del="${p.id}" aria-label="Удалить" style="width:34px;height:34px;font-size:14px;color:var(--mute)">✕</button>` : ''}</div>
+      <div class="rchips">${ROLES.map(([k, t]) => `<button class="rchip ${p.roles.includes(k) ? 'on' : ''}" data-r="${p.id}|${k}">${t}</button>`).join('')}</div></div>`).join('')}
+    ${person(db.me).owner ? `<div class="sec">Пин-коды для входа</div>
+    <div class="box"><div class="pinrow"><div class="l"><b>Владелец</b><small>Вход в ваш аккаунт</small></div><code>${esc(db.pins.owner)}</code><button class="btn ghost" data-pin="owner" style="flex:0 0 auto;height:42px;font-size:14px">Сменить</button></div>
+      <div class="pinrow"><div class="l"><b>Сотрудники</b><small>Общий для всех, потом каждый пишет имя</small></div><code>${esc(db.pins.staff)}</code><button class="btn ghost" data-pin="staff" style="flex:0 0 auto;height:42px;font-size:14px">Сменить</button></div></div>` : ''}
+    <div class="sec">Кто за что отвечает</div>
+    <div class="box">${ROLES.map(([k, t, d]) => `<div class="srow"><div class="l"><b>${t}</b><small>${d}</small></div><div style="font-weight:700;font-size:14px;text-align:right">${peopleWith(k).map(p => esc(p.name)).join(', ') || '<span style="color:var(--r-bg)">никто</span>'}</div></div>`).join('')}</div></div>`;
+  const m = $('#main');
+  m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+    const [pid, r] = b.dataset.r.split('|'), p = person(pid);
+    if (p.roles.includes(r)){
+      if (r === 'admin' && peopleWith('admin').length === 1) return toast('Должен остаться хотя бы один администратор');
+      if (r === 'admin' && pid === db.me) return toast('Снять админа с себя нельзя');
+      if (r === 'admin' && p.owner) return toast('Владелец всегда администратор');
+      p.roles = p.roles.filter(x => x !== r);
+    } else { const before = snapshot(); p.roles.push(r); push(pid, '👤', `Вам назначена роль: ${ROLE[r][1]}`, 'Назначил(а): ' + person(db.me).name); notifyDiff(before, null, db.me); }
+    save(); vib(); renderStaff();
+  });
+  m.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const p = person(b.dataset.del);
+    sheet(`<h3>Удалить ${esc(p.name)}?</h3><p>Сотрудник больше не сможет войти и получать задачи.</p>
+      <button class="btn main" data-sh="del" style="width:100%;margin-bottom:8px">Удалить</button><button class="btn ghost" data-sh="x" style="width:100%">Отмена</button>`,
+      a => { if (a === 'del'){ if (p.roles.includes('admin') && peopleWith('admin').length === 1) return toast('Это последний администратор');
+        db.people = db.people.filter(x => x !== p); save(); renderStaff(); } }); });
+  m.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => changePin(b.dataset.pin));
+}
+/* смена пин-кода (только владелец): ввести новый и повторить */
+function changePin(which){
+  const other = which === 'owner' ? 'staff' : 'owner', label = which === 'owner' ? 'владельца' : 'сотрудников';
+  topBar('Новый пин-код', () => { document.onkeydown = null; renderStaff(); });
+  $('#tabs').classList.add('hide'); $('#fab').innerHTML = '';
+  $('#main').innerHTML = '<div class="view" id="pinbox" style="padding-top:10px"></div>';
+  let first = '';
+  const step1 = () => pinPad($('#pinbox'), 'Пин ' + label, 'Введите новый пин-код из 4 цифр', (v, api) => {
+    if (v === db.pins[other]) return api.error(which === 'owner' ? 'Совпадает с пином сотрудников' : 'Совпадает с пином владельца');
+    first = v; step2(); });
+  const step2 = () => pinPad($('#pinbox'), 'Ещё раз', 'Повторите новый пин-код', (v, api) => {
+    if (v !== first){ step1(); return toast('Пин-коды не совпали, введите заново'); }
+    db.pins[which] = v; save(); document.onkeydown = null;
+    toast(which === 'owner' ? 'Пин владельца изменён' : 'Пин сотрудников изменён'); go({n:'staff'}); });
+  step1();
+}
+
+/* ---------- уведомления ---------- */
+function renderNotes(){
+  topBar('Уведомления', () => go({n:isAdmin() ? 'board' : 'tasks'}));
+  const L = db.notes.filter(n => n.pid === db.me);
+  $('#main').innerHTML = `<div>
+    <div class="demo">В рабочей версии эти сообщения будут приходить лично вам в Telegram-бот.</div>
+    ${L.map(n => `<button class="nt ${n.read ? '' : 'unread'}" ${n.oid ? `data-o="${n.oid}"` : ''}><span class="ic">${n.ic}</span><span><b>${esc(n.title)}</b>${esc(n.text)}<br><small>${fmt(n.ts)}</small></span></button>`).join('')
+      || '<div class="empty"><b>Уведомлений нет</b>Здесь появятся сообщения о вашей очереди.</div>'}</div>`;
+  $('#main').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (db.orders.some(o => o.id === b.dataset.o)) go({n:'order', id:b.dataset.o, from:'notes'}); });
+  L.forEach(n => n.read = true); save();
+}
+
+/* ---------- Telegram-бот (в демо — имитация чата; в рабочей версии та же логика на сервере) ----------
+   Вход: «Владелец» → пин владельца; «Сотрудник» → пин сотрудников → личный ID из приложения.
+   После входа бот присылает человеку его задачи с кнопкой «Готово». */
+const newCode = () => { let c; do c = String(1000 + Math.floor(Math.random() * 9000)); while (db.people.some(p => p.code === c)); return c; };
+function tgChat(){ const id = 'tg-' + (db.me || 'guest'); db.tg ||= {}; return db.tg[id] ||= {id, pid:'', st:'', fails:0, msgs:[]}; }
+const tgChatsOf = pid => Object.values(db.tg || {}).filter(c => c.pid === pid && c.st === 'ok');
+function botSay(chat, text, kb){ chat.msgs.push({from:'bot', text, kb:kb || null, ts:Date.now()}); if (chat.msgs.length > 120) chat.msgs.splice(0, chat.msgs.length - 120); }
+function tgStart(chat){
+  chat.st = 'role'; chat.pid = ''; chat.fails = 0;
+  botSay(chat, 'Здравствуйте! Это бот Duck Print.\nВы владелец или сотрудник?', [['👑 Владелец', 'role:owner'], ['🧑‍🔧 Сотрудник', 'role:staff']]);
+}
+function tgTaskList(chat){
+  const T = []; for (const o of db.orders) for (const t of tasksOf(o)) if (t.pid === chat.pid && t.now) T.push({...t, o});
+  if (!T.length) return botSay(chat, 'Сейчас задач нет 👌 Как появятся — напишу.', [['📋 Мои задачи', 'tasks']]);
+  T.forEach(t => botSay(chat, `🔥 ${t.title}\n${t.o.team}${workShort(t.o, t.stage) ? '\n' + workLines(t.o, t.stage).join('\n') : ''}`,
+    t.acts.map(([v, l]) => ['✅ ' + l, `done:${t.o.id}|${t.stage}|${v}`])));
+}
+function tgLink(chat, p){
+  chat.pid = p.id; chat.st = 'ok'; chat.fails = 0;
+  for (const c of Object.values(db.tg)) if (c !== chat && c.pid === p.id){ c.pid = ''; c.st = ''; }  /* один Telegram на человека */
+  p.tg = true;
+  botSay(chat, p.owner ? 'Готово, вы вошли как владелец ✅\nСюда будут приходить новые заявки с сайта, готовые заказы и ваши задачи.'
+    : `Привет, ${p.name}! ✅\nТеперь сюда будут приходить ваши задачи: «твоя очередь» и «скоро будет работа».\nОтключиться — /stop`, [['📋 Мои задачи', 'tasks']]);
+}
+function tgFail(chat, msg){
+  if (++chat.fails >= 5){ botSay(chat, 'Слишком много неверных попыток. Начните заново.'); return tgStart(chat); }
+  botSay(chat, msg);
+}
+function tgInput(chat, text){
+  text = text.trim(); if (!text) return;
+  chat.msgs.push({from:'me', text, ts:Date.now()});
+  if (text === '/start') return tgStart(chat);
+  if (text === '/stop'){ const p = person(chat.pid); if (chat.pid) p.tg = tgChatsOf(chat.pid).length > 1; chat.pid = ''; chat.st = ''; return botSay(chat, 'Вы отключились. Чтобы снова получать задачи, нажмите /start', [['Начать', 'start']]); }
+  if (chat.st === 'opin'){ if (text === db.pins.owner) return tgLink(chat, db.people.find(p => p.owner)); return tgFail(chat, 'Неверный пин-код. Попробуйте ещё раз.'); }
+  if (chat.st === 'spin'){ if (text === db.pins.staff){ chat.st = 'sid'; chat.fails = 0;
+      return botSay(chat, 'Пин верный 👍\nТеперь введите ваш ID из приложения.\nОн есть в приложении: нажмите на своё имя вверху экрана.'); }
+    return tgFail(chat, 'Неверный пин-код. Попробуйте ещё раз.'); }
+  if (chat.st === 'sid'){ const p = db.people.find(x => x.code === text.replace(/\D/g, '') && !x.owner);
+    if (p) return tgLink(chat, p);
+    return tgFail(chat, 'Такого ID нет. Проверьте его в приложении (нажмите на своё имя вверху).'); }
+  if (chat.st === 'ok') return tgTaskList(chat);
+  tgStart(chat);
+}
+function tgButton(chat, a){
+  if (a === 'start') return tgStart(chat);
+  if (a === 'role:owner' && chat.st === 'role'){ chat.msgs.push({from:'me', text:'👑 Владелец', ts:Date.now()}); chat.st = 'opin'; return botSay(chat, 'Введите пин-код владельца'); }
+  if (a === 'role:staff' && chat.st === 'role'){ chat.msgs.push({from:'me', text:'🧑‍🔧 Сотрудник', ts:Date.now()}); chat.st = 'spin'; return botSay(chat, 'Введите пин-код сотрудников — такой же, как в приложении'); }
+  if (chat.st !== 'ok') return;
+  if (a === 'tasks'){ chat.msgs.push({from:'me', text:'📋 Мои задачи', ts:Date.now()}); return tgTaskList(chat); }
+  if (a.startsWith('done:')){
+    const [oid, stage, v] = a.slice(5).split('|'), o = db.orders.find(x => x.id === oid);
+    const t = o && tasksOf(o).find(t => t.pid === chat.pid && t.stage === stage && t.now && t.acts.some(x => x[0] === v));
+    if (!t) return botSay(chat, 'Эта задача уже неактуальна — её отметили или поменяли.');
+    const label = t.acts.find(x => x[0] === v)[1];
+    chat.msgs.push({from:'me', text:'✅ ' + label, ts:Date.now()});
+    const was = db.me; db.me = chat.pid; setStage(o, stage, v, true); db.me = was;
+    botSay(chat, `Отмечено: ${SG[stage].t} — ${optOf(stage, v)[1]}\n${o.team}\nСледующему по цепочке уже пришло сообщение.`, [['📋 Мои задачи', 'tasks']]);
+  }
+}
+/* уведомление → в Telegram этого человека (если подключён) */
+function tgNotify(pid, ic, title, text, task, oid){
+  for (const c of tgChatsOf(pid)) botSay(c, `${ic} ${title}\n${text.replace(/ · /g, '\n')}`,
+    task && task.now ? task.acts.map(([v, l]) => ['✅ ' + l, `done:${oid}|${task.stage}|${v}`]) : null);
+}
+
+function renderTg(){
+  const chat = tgChat();
+  if (!chat.msgs.length) tgStart(chat);
+  topBar('Telegram — демо', () => go({n:view.from || (isAdmin() ? 'board' : 'tasks')}));
+  $('#tabs').classList.add('hide'); $('#fab').innerHTML = '';
+  const fmtT = ts => new Date(ts).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+  $('#main').innerHTML = `<div class="tgwrap">
+    <div class="tghead"><img src="icon.png" alt=""><div><b>Duck Print заявки</b><small>бот</small></div></div>
+    <div class="demo" style="margin:10px 0">Демо: так будет выглядеть переписка с ботом @duckprint_orders_bot на телефоне этого сотрудника.</div>
+    ${chat.msgs.map(m => `<div class="bub ${m.from}"><div>${esc(m.text).replace(/\n/g, '<br>')}</div><small>${fmtT(m.ts)}</small></div>
+      ${m.kb ? `<div class="tgkb">${m.kb.map(([l, a]) => `<button data-tg="${esc(a)}">${esc(l)}</button>`).join('')}</div>` : ''}`).join('')}
+    <div id="tgEnd"></div></div>
+    <div class="tgbar"><input class="inp" id="tgIn" placeholder="Сообщение" autocomplete="off" inputmode="${['opin', 'spin', 'sid'].includes(chat.st) ? 'numeric' : 'text'}"><button class="btn main" id="tgSend" aria-label="Отправить">➤</button></div>`;
+  const rerender = () => { save(); renderTg(); setTimeout(() => $('#tgIn') && $('#tgIn').focus(), 50); };
+  $('#main').querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { tgButton(chat, b.dataset.tg); vib(); rerender(); });
+  const send = () => { const v = $('#tgIn').value; if (!v.trim()) return; tgInput(chat, v); rerender(); };
+  $('#tgSend').onclick = send; $('#tgIn').onkeydown = e => e.key === 'Enter' && send();
+  requestAnimationFrame(() => $('#tgEnd').scrollIntoView({block:'end'}));
+}
+
+/* ---------- нижний лист ---------- */
+function sheet(html, onAction){
+  const s = $('#sheet'), bg = $('#sheetBg');
+  s.innerHTML = '<div class="grab"></div>' + html;
+  requestAnimationFrame(() => { s.classList.add('on'); bg.classList.add('on'); });
+  const close = () => { s.classList.remove('on'); bg.classList.remove('on'); };
+  bg.onclick = close;
+  s.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { close(); onAction && onAction(b.dataset.sh); });
+}
+
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
